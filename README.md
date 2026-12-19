@@ -45,8 +45,8 @@ Firebase docs: https://firebase.google.com/docs/web/setup and https://firebase.g
 ### Publish a new menu
 
 1. Attach the new PDF to an LLM and copy the prompt in Manage → Convert your menu PDF.
-2. Confirm month/year and effective date if needed. The prompt requests correct table mapping, merged-cell reading, spelling and capitalization, and all hostel labels and accompaniments.
-3. Paste JSON or upload a `.json` file. Validate & preview all 21 meals. Compare against the original PDF: schema validation cannot detect plausible but inaccurate LLM transcription.
+2. Confirm month/year and effective date if needed. The prompt requests correct table mapping, merged-cell reading, basic typo correction, and all hostel labels and accompaniments. For a still-unrecognized or ambiguous dish, the LLM should quote the source, identify the date and meal, suggest plausible names where possible, and wait for your confirmation before outputting JSON.
+3. Paste JSON or upload a `.json` file. Validate & preview all 21 meals. Compare against the original PDF: schema validation cannot detect plausible but inaccurate LLM transcription or semantic dish ordering. Check the priority order too: vegetarian mains (primary, then secondary), non-vegetarian mains (including H5), dal/pulses, roti/rice, sides, desserts/fruit, then routine extras. If dal is the only vegetarian main, it precedes the non-vegetarian main. The website preserves array order within its main list and routine accompaniments group; it does not automatically classify dishes. Previously published menus are unchanged until republished.
 4. Select the effective date and Publish. Today's publication takes effect immediately; a future publication is scheduled. Cancel future publications from Scheduled menus.
 5. To roll back, load a previous version in Revision history, review and republish for today or a future date. The UI displays the latest 100 history records, including saved previous versions where available, plus the bundled sample.
 

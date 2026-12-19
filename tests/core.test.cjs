@@ -16,3 +16,15 @@ assert.equal(C.httpsUrl('https://user:pass@example.com'),'');
 assert.equal(C.validate({...seed,title:'  '}).errors.length>0,true);
 assert.equal(C.validate({...seed,days:{...seed.days,sat:{...seed.days.sat,breakfast:[]}}}).errors.length>0,true);
 console.log('PASS: all meal boundaries, empty/future schedules, leap dates, malformed data and unsafe URL checks.');
+// The converter controls semantic priority; validation must preserve that order.
+const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
+const root=path.join(__dirname,'..');const browser={window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(root,'seed.js'),'utf8'),browser);
+assert.equal(JSON.stringify(browser.window.SRM_SEED),JSON.stringify(seed),'Offline seed and downloadable example must match');
+const validated=C.validate(seed).value;
+for(const day of C.DAYS)for(const {key} of C.MEALS)assert.deepEqual(validated.days[day][key],seed.days[day][key],`${day} ${key}: preserve supplied order`);
+assert.deepEqual(seed.days.thu.dinner,['Palak Paneer','Chicken Bhuna Masala (H5)','Chana Masoor Dal','Roti','Ghee Rice','Rasgulla','Pickle','Salad']);
+assert.deepEqual(seed.days.wed.dinner,['Dal Malka','Chicken Biryani (H5)','Roti','Fried Rice','Tomato Soup & Croutons','Moong Halwa','Pickle','Salad']);
+assert.deepEqual(seed.days.sat.lunch,['Dahi Papdi Chaat','Honey Chilli Potato','Rajma','Roti','Rice','Green Chutney','Tamarind Chutney','Pickle','Salad']);
+for(const day of C.DAYS){const dinner=seed.days[day].dinner;assert.match(dinner[1],/\(H5\)$/);assert.ok(dinner.indexOf('Roti')<dinner.findIndex(x=>/Rice$/.test(x)));}
+console.log('PASS: example priority, H5 positioning, dal-only vegetarian main, and offline seed parity.');

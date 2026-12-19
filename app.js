@@ -4,7 +4,7 @@ const C=window.SRM, seed=window.SRM_SEED, config=window.SRM_CONFIG||{}, $=id=>do
 const cacheKey='srm-menu-cache-v2:'+location.pathname.replace(/(?:index\.html)?$/, ''); const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const escape=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const svg=(name)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({sunrise:'<path d="M3 18h18M6 22h12M12 2v4M4.9 7.9l2.8 2.8m11.4-2.8-2.8 2.8M6 18a6 6 0 0 1 12 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>',moon:'<path d="M20.8 15.1A9 9 0 0 1 8.9 3.2 9 9 0 1 0 20.8 15.1Z"/>',star:'<path d="M12 2 14.8 9 22 12l-7.2 3L12 22l-2.8-7L2 12l7.2-3L12 2Z"/>'})[name]||''}</svg>`;
-const prompt=`You are converting the attached Student-run Mess, IISER Mohali menu PDF into a WEEKLY REPEATING menu for the website. Return ONLY valid JSON (no Markdown fences) matching this exact schema:
+const prompt=`You are converting the attached Student-run Mess, IISER Mohali menu PDF into a WEEKLY REPEATING menu for the website. After any necessary clarifications are answered, return ONLY valid JSON (no Markdown fences) matching this exact schema:
 {
   "schemaVersion": 1,
   "title": "General menu",
@@ -19,7 +19,25 @@ const prompt=`You are converting the attached Student-run Mess, IISER Mohali men
     "sun": {"breakfast": [], "lunch": [], "dinner": []}
   }
 }
-Replace all placeholder values and empty arrays with actual data. Read the entire table, including merged cells and common accompaniments. Map dates to weekdays using the confirmed month AND year; ask me if either is unclear. If the PDF has multiple different weeks, ask which weekly cycle to publish; do not merge them. Ask me for the intended effective date if unclear. Each meal must have 1–30 non-empty dish strings, each no more than 160 characters. Split clearly distinct foods into separate strings; preserve combined dishes and genuine alternatives (e.g. Milk / Tea / Coffee). Preserve all H5, H7 or other hostel labels in parentheses. Correct obvious spelling, capitalization and punctuation errors without changing the dish or its meaning. Never invent a missing dish or silently resolve an ambiguous entry. Ask for clarification if needed before producing JSON. Include every listed food and accompaniment, without duplicate entries. Verify each weekday and meal against the PDF. Output only the valid JSON object when all information is confirmed. The website will repeat the weekday pattern until a new menu takes effect.`;
+Replace all placeholder values and empty arrays with actual data. Read the entire table, including merged cells and common accompaniments. Map dates to weekdays using the confirmed month AND year; ask me if either is unclear. If the PDF has multiple different weeks, ask which weekly cycle to publish; do not merge them. Ask me for the intended effective date if unclear. Each meal must have 1–30 non-empty dish strings, each no more than 160 characters. Split clearly distinct foods into separate strings; preserve combined dishes and genuine alternatives (e.g. Milk / Tea / Coffee). Preserve all H5, H7 or other hostel labels in parentheses. 
+
+DISH NAME CHECKS
+- Correct obvious spelling, capitalization and punctuation errors without changing the dish or its meaning (e.g. Gauva → Guava). Accept known regional names, transliterations and genuine local dishes; an unfamiliar English spelling alone is not proof of an error.
+- After basic typo correction, if a dish name is still unrecognized, ambiguous or appears incorrect, ask me to clarify it before producing the final JSON. Quote the original PDF wording, identify its date/weekday and meal, and suggest one or more plausible intended dish names if you have a reasonable basis. Briefly explain the uncertainty. If no plausible suggestion exists, ask for the correct name without guessing. Do not silently replace it with a different dish. Use the name I confirm, including a confirmed local name.
+- Gather any unresolved dish-name, date and weekly-cycle questions together where possible. Ask them in plain text; do not output partial JSON, placeholders or unconfirmed substitutions. Never invent a missing dish.
+
+DISH PRIORITY (order within each meal array, not necessarily the PDF row order)
+1. Primary vegetarian main dish/sabzi (e.g. paneer, vegetable curry, chole, or a breakfast main such as idli, poha or paratha).
+2. Secondary vegetarian main dishes, if present. Keep the source order among equally important dishes.
+3. Non-vegetarian main dishes, including H5 egg/chicken dishes, immediately below the vegetarian main dishes, never above them. Keep hostel labels intact. A vegetarian H7 dish follows its normal food category. If dal is the only vegetarian main, place it before the non-vegetarian main.
+4. Dal and similar pulses (e.g. rajma), unless already listed as a main dish. For breakfast, place sambar with the main dishes' accompaniments.
+5. Roti, rice and other staple breads/grains (e.g. bhature); roti before rice when both are plain meal staples. A standalone main such as biryani or paratha belongs with the main dishes, not the staple group.
+6. Other sides and accompaniments (e.g. soup, raita, dahi, chutney, fryums, buttermilk).
+7. Dessert or fruit.
+8. Routine extras (e.g. pickle, salad, Milk / Tea / Coffee, bread, butter, jam).
+Skip absent categories. Classify dishes by their role in that meal, not just keywords. Preserve combined dishes as one item; do not add category headings, numbers or new JSON fields. Reorder only within the same meal and keep all listed items exactly once.
+
+Verify each weekday and meal against the PDF, including dish names, hostel labels, completeness and the priority order. Output only the valid JSON object when all information is confirmed. The website will repeat the weekday pattern until a new menu takes effect.`;
 let schedules=[],settings={},lastSync='',live=false,configured=!!config.firebase?.apiKey&&!config.firebase.apiKey.startsWith('YOUR_')&&!!config.firebase.projectId&&!config.firebase.projectId.startsWith('YOUR_');
 try{const old=JSON.parse(storage.get(cacheKey)||'null');if(configured&&old?.project===config.firebase.projectId&&Array.isArray(old.schedules)){schedules=old.schedules.map(x=>C.validate(x)).filter(x=>!x.errors.length).map(x=>x.value);settings=old.settings||{};lastSync=typeof old.lastSync==='string'&&Number.isFinite(Date.parse(old.lastSync))?old.lastSync:'';}}catch{}
 let selection=null,weekDate=null,lastDate='',lastSignature='',route='home',backend=null,allowed=false,activeUser=null,draft=null,busy=false,installEvent=null,settingsDirty=false,settingsReady=false,settingsLive=false,menuError=false,settingsError=false,historyRequest=0,fileRequest=0;

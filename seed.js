@@ -17,20 +17,20 @@ window.SRM_SEED = {
       "lunch": [
         "Kadhai Chole",
         "Bhature",
+        "Jeera Rice",
         "Buttermilk",
         "Mint Chutney",
-        "Jeera Rice",
+        "Fried Chilli",
         "Pickle",
-        "Salad",
-        "Fried Chilli"
+        "Salad"
       ],
       "dinner": [
         "Matar Mushroom",
-        "Sabut Masoor Dal",
-        "Kheer",
         "Kadhai Chicken (H5)",
-        "Jeera Rice",
+        "Sabut Masoor Dal",
         "Roti",
+        "Jeera Rice",
+        "Kheer",
         "Pickle",
         "Salad"
       ]
@@ -39,9 +39,9 @@ window.SRM_SEED = {
       "breakfast": [
         "Idli",
         "Medu Vada",
+        "Sambar",
         "Coconut Chutney",
         "Red Chutney",
-        "Sambar",
         "Banana",
         "Milk / Tea / Coffee",
         "Bread",
@@ -51,19 +51,19 @@ window.SRM_SEED = {
       "lunch": [
         "Mix Veg",
         "Sabut Masoor Dal",
-        "Kheera Raita",
         "Roti",
         "Lemon Rice",
+        "Kheera Raita",
         "Pickle",
         "Salad"
       ],
       "dinner": [
         "Aloo Gajar Matar",
-        "Lobiya / Lal Masoor Dal",
-        "Cham Cham",
         "Egg Curry (H5)",
-        "Rice",
+        "Lobiya / Lal Masoor Dal",
         "Roti",
+        "Rice",
+        "Cham Cham",
         "Pickle",
         "Salad"
       ]
@@ -80,21 +80,21 @@ window.SRM_SEED = {
         "Jam"
       ],
       "lunch": [
-        "Dal Navratan",
         "Vegetable Stew",
-        "Boondi Raita",
+        "Dal Navratan",
         "Roti",
         "Rice",
+        "Boondi Raita",
         "Pickle",
         "Salad"
       ],
       "dinner": [
-        "Tomato Soup & Croutons",
         "Dal Malka",
-        "Moong Halwa",
         "Chicken Biryani (H5)",
-        "Fried Rice",
         "Roti",
+        "Fried Rice",
+        "Tomato Soup & Croutons",
+        "Moong Halwa",
         "Pickle",
         "Salad"
       ]
@@ -114,19 +114,19 @@ window.SRM_SEED = {
         "Mix Veg",
         "Veg Fried Rice",
         "Chana Dal",
-        "Beetroot Raita",
         "Roti",
+        "Beetroot Raita",
         "Fryums",
         "Pickle",
         "Salad"
       ],
       "dinner": [
         "Palak Paneer",
-        "Chana Masoor Dal",
-        "Rasgulla",
         "Chicken Bhuna Masala (H5)",
-        "Ghee Rice",
+        "Chana Masoor Dal",
         "Roti",
+        "Ghee Rice",
+        "Rasgulla",
         "Pickle",
         "Salad"
       ]
@@ -147,19 +147,19 @@ window.SRM_SEED = {
       "lunch": [
         "Mix Veg",
         "Dal Fry",
-        "Kheera Raita",
         "Roti",
         "Jeera Rice",
+        "Kheera Raita",
         "Pickle",
         "Salad"
       ],
       "dinner": [
         "Mix Veg",
-        "Sabut Masoor Dal",
-        "Suji Halwa",
         "Chicken Fried Rice with Manchurian Gravy (H5)",
-        "Jeera Rice",
+        "Sabut Masoor Dal",
         "Roti",
+        "Jeera Rice",
+        "Suji Halwa",
         "Pickle",
         "Salad"
       ]
@@ -178,22 +178,22 @@ window.SRM_SEED = {
       ],
       "lunch": [
         "Dahi Papdi Chaat",
-        "Green Chutney",
-        "Tamarind Chutney",
         "Honey Chilli Potato",
+        "Rajma",
         "Roti",
         "Rice",
-        "Rajma",
+        "Green Chutney",
+        "Tamarind Chutney",
         "Pickle",
         "Salad"
       ],
       "dinner": [
         "Aloo Jeera",
-        "Punjabi Dal Fry",
-        "Kalakand",
         "Kadhai Chicken (H5)",
-        "Rice",
+        "Punjabi Dal Fry",
         "Roti",
+        "Rice",
+        "Kalakand",
         "Pickle",
         "Salad"
       ]
@@ -201,9 +201,9 @@ window.SRM_SEED = {
     "sun": {
       "breakfast": [
         "Masala Dosa",
+        "Sambar",
         "Coconut Chutney",
         "Red Chutney",
-        "Sambar",
         "Banana",
         "Milk / Tea / Coffee",
         "Bread",
@@ -213,20 +213,20 @@ window.SRM_SEED = {
       "lunch": [
         "Veg Kolhapuri",
         "Chana Masoor Dal",
-        "Fryums",
-        "Boondi Raita",
         "Roti",
         "Jeera Rice",
+        "Fryums",
+        "Boondi Raita",
         "Pickle",
         "Salad"
       ],
       "dinner": [
         "Kadhi Pakoda",
-        "Mix Dal",
-        "Gajar Halwa",
         "Chicken Chettinad (H5)",
-        "Rice",
+        "Mix Dal",
         "Roti",
+        "Rice",
+        "Gajar Halwa",
         "Pickle",
         "Salad"
       ]
