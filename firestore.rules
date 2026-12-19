@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedEmail() {
+      return request.auth != null && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function admin() {
+      return signedEmail() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.enabled == true;
+    }
+    function dateString(d) { return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+    function meal(a) { return a is list && a.size() >= 1 && a.size() <= 30; }
+    function day(d) {
+      return d is map && d.keys().hasAll(['breakfast','lunch','dinner']) && d.keys().hasOnly(['breakfast','lunch','dinner'])
+        && meal(d.breakfast) && meal(d.lunch) && meal(d.dinner);
+    }
+    function menu(m) {
+      return m is map && m.keys().hasAll(['schemaVersion','title','effectiveDate','days'])
+        && m.keys().hasOnly(['schemaVersion','title','effectiveDate','days','updatedAt'])
+        && m.schemaVersion == 1 && m.title is string && m.title.size() > 0 && m.title.size() <= 120
+        && dateString(m.effectiveDate) && m.days is map
+        && m.days.keys().hasAll(['mon','tue','wed','thu','fri','sat','sun'])
+        && m.days.keys().hasOnly(['mon','tue','wed','thu','fri','sat','sun'])
+        && day(m.days.mon) && day(m.days.tue) && day(m.days.wed) && day(m.days.thu)
+        && day(m.days.fri) && day(m.days.sat) && day(m.days.sun);
+    }
+    match /admins/{email} {
+      allow get: if signedEmail() && request.auth.token.email == email;
+      allow list, create, update, delete: if false;
+    }
+    match /menus/{date} {
+      allow read: if true;
+      allow create, update: if admin() && menu(request.resource.data)
+        && request.resource.data.effectiveDate == date && request.resource.data.updatedAt == request.time;
+      allow delete: if admin();
+    }
+    match /public/settings {
+      allow read: if true;
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['announcement','until','feedbackUrl','updatedAt'])
+        && request.resource.data.announcement is string && request.resource.data.announcement.size() <= 600
+        && (request.resource.data.until == '' || dateString(request.resource.data.until))
+        && request.resource.data.feedbackUrl is string && request.resource.data.feedbackUrl.size() <= 2048
+        && (request.resource.data.feedbackUrl == '' || request.resource.data.feedbackUrl.matches('^https://.+$'))
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /history/{revision} {
+      allow read: if admin();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['action','menu','previous','actor','createdAt'])
+        && request.resource.data.action in ['publish','cancel','settings']
+        && (request.resource.data.menu == null || menu(request.resource.data.menu))
+        && (request.resource.data.previous == null || menu(request.resource.data.previous))
+        && request.resource.data.actor == request.auth.token.email && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

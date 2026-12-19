@@ -1,0 +1,20 @@
+/* Shared, deterministic date/menu logic. Works in browser and Node tests. */
+(function (root) {
+  'use strict';
+  const ZONE='Asia/Kolkata';
+  const DAYS=['sun','mon','tue','wed','thu','fri','sat'];
+  const MEALS=[{key:'breakfast',label:'Breakfast',start:450,end:570,icon:'sunrise'},{key:'lunch',label:'Lunch',start:750,end:870,icon:'sun'},{key:'dinner',label:'Dinner',start:1170,end:1290,icon:'moon'}];
+  const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  function clock(now=new Date()){const p=Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));return {date:`${p.year}-${p.month}-${p.day}`,minute:Number(p.hour)*60+Number(p.minute)};}
+  function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;}
+  function addDays(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  function weekday(s){return DAYS[new Date(s+'T00:00:00Z').getUTCDay()];}
+  function prettyDate(s,options={weekday:'long',month:'long',day:'numeric'}){return new Intl.DateTimeFormat('en-IN',{...options,timeZone:'UTC'}).format(new Date(s+'T00:00:00Z'));}
+  function time(m){const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h>=12?'PM':'AM'}`;}
+  function featured(now=new Date()){const {date,minute}=clock(now);const index=MEALS.findIndex(m=>minute<m.end+15);return index<0?{date:addDays(date,1),index:0}:{date,index};}
+  function status(date,index,now=new Date()){const c=clock(now),m=MEALS[index];if(date>c.date||date===c.date&&c.minute<m.start)return {label:'Upcoming',kind:'upcoming'};if(date<c.date||c.minute>=m.end)return {label:'Service ended',kind:'ended'};if(c.minute>=m.end-30)return {label:'Limited availability',kind:'limited'};return {label:'Now serving',kind:'serving'};}
+  function menuFor(schedules,date){return [...schedules].filter(s=>s.effectiveDate<=date).sort((a,b)=>b.effectiveDate.localeCompare(a.effectiveDate))[0]||null;}
+  function validate(raw){const errors=[];const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);if(!obj(raw))return {errors:['Expected a JSON object.']};const exact=(o,keys)=>Object.keys(o).every(k=>keys.includes(k))&&keys.every(k=>Object.hasOwn(o,k));if(!exact(raw,['schemaVersion','title','effectiveDate','days']))errors.push('Top-level keys must be schemaVersion, title, effectiveDate and days.');if(raw.schemaVersion!==1)errors.push('schemaVersion must be 1.');if(typeof raw.title!=='string'||!raw.title.trim()||raw.title.length>120)errors.push('Title must be 1–120 characters.');if(!validDate(raw.effectiveDate))errors.push('effectiveDate must be a real YYYY-MM-DD date.');if(!obj(raw.days)||!exact(raw.days,DAYS))errors.push('Include exactly mon, tue, wed, thu, fri, sat, sun.');const days={};for(const day of DAYS){const d=raw.days?.[day];if(!obj(d)||!exact(d,MEALS.map(m=>m.key))){errors.push(`${day}: include breakfast, lunch and dinner.`);continue;}days[day]={};for(const {key} of MEALS){const a=d[key];if(!Array.isArray(a)||a.length<1||a.length>30||a.some(x=>typeof x!=='string'||!x.trim()||x.trim().length>160)){errors.push(`${day} ${key}: supply 1–30 non-empty strings (max 160 characters).`);continue;}const cleaned=a.map(x=>x.trim());if(new Set(cleaned.map(x=>x.toLowerCase())).size!==cleaned.length)errors.push(`${day} ${key}: duplicate food items.`);days[day][key]=cleaned;}}return errors.length?{errors}:{errors:[],value:{schemaVersion:1,title:raw.title.trim(),effectiveDate:raw.effectiveDate,days}};}
+  function httpsUrl(v){try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}}
+  const api={ZONE,DAYS,MEALS,clock,validDate,addDays,weekday,prettyDate,time,featured,status,menuFor,validate,httpsUrl};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SRM=api;
+})(typeof window!=='undefined'?window:globalThis);

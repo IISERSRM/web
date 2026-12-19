@@ -1,0 +1,6 @@
+const PREFIX='srm-shell:'+self.registration.scope+':';
+const CACHE=PREFIX+'v5';
+const FILES=['./','./index.html','./styles.css','./config.js','./seed.js','./core.js','./app.js','./firebase-client.js','./sample-menu.json','./manifest.webmanifest','./assets/logo.webp','./assets/icon-192.png','./assets/icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;e.respondWith((async()=>{const cache=await caches.open(CACHE);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);try{const r=await fetch(e.request,{signal:controller.signal});if(r.ok&&r.type==='basic'){try{await cache.put(e.request,r.clone())}catch{}}return r;}catch{return await cache.match(e.request)||(e.request.mode==='navigate'?await cache.match('./index.html'):null)||Response.error();}finally{clearTimeout(timer)}})());});
