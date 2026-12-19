@@ -10,3 +10,5 @@ body{display:flex;flex-direction:column;min-height:100vh} .shell{width:100%;flex
 
 /* Avoid transient low-contrast colours when switching themes. */
 .primary,.outline{transition:none}.header nav a{min-width:0}.panel input:not([type=file]),.panel textarea{border-color:var(--muted)}
+
+.footer-contact{margin-top:6px;overflow-wrap:anywhere}
